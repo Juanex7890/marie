@@ -5,7 +5,6 @@ import { useCart } from '@/components/cart/CartProvider'
 import { CartItem } from '@/components/cart/CartItem'
 import Image from 'next/image'
 import { Button } from '@/components/ui/Button'
-import { Badge } from '@/components/ui/Badge'
 import { Trash2 } from 'lucide-react'
 import Link from 'next/link'
 import { formatPrice } from '@/lib/utils'
@@ -35,7 +34,7 @@ export default function CartPage() {
       orderLines,
       '',
       `Productos: ${formatPrice(totalPrice)}`,
-      `Envío: ${shipping === 0 ? 'Gratis' : formatPrice(shipping)}`,
+      `Envío: ${shipping === 0 ? 'Se acuerda con el vendedor' : formatPrice(shipping)}`,
       `Total a pagar: ${formatPrice(total)}`,
       '',
       'Datos de envío:',
@@ -129,7 +128,9 @@ export default function CartPage() {
                 <div className="flex justify-between text-sm">
                   <span className="text-green-light">Envío</span>
                   <span className="text-green font-medium">
-                    {shippingCost === 0 ? 'Gratis' : formatPrice(shippingCost)}
+                    {shippingCost === 0
+                      ? 'Se acuerda con el vendedor'
+                      : formatPrice(shippingCost)}
                   </span>
                 </div>
 
@@ -177,17 +178,6 @@ export default function CartPage() {
                 entrega y acordemos el pago.
               </p>
 
-              {totalPrice < 50000 && (
-                <div className="mt-4 rounded-xl bg-gold/10 p-3">
-                  <p className="text-sm text-gold">
-                    <Badge variant="new" className="mr-2">
-                      ¡Envío gratis!
-                    </Badge>
-                    Añade {formatPrice(50000 - totalPrice)} más para envío
-                    gratuito
-                  </p>
-                </div>
-              )}
             </div>
           </div>
         </div>
