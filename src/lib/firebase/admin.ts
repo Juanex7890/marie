@@ -32,7 +32,9 @@ export function getFirebaseAdminApp(): App {
 
   // Optional fields (e.g. hero_image) are passed through as `undefined` when
   // left blank; without this, Firestore throws instead of omitting them.
-  getFirestore(app).settings({ ignoreUndefinedProperties: true })
+  // preferRest skips loading gRPC/protobuf, which made every serverless cold
+  // start CPU-heavy; gRPC is only needed for realtime listeners, unused here.
+  getFirestore(app).settings({ ignoreUndefinedProperties: true, preferRest: true })
 
   return app
 }

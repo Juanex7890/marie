@@ -29,6 +29,18 @@ const nextConfig = {
       },
     ],
   },
+  // Category pages are ISR, but filtered/paginated views depend on the query
+  // string. Send those to a dynamic twin route so the default view stays
+  // cacheable. Rewrites run in Vercel's router, not in a function.
+  async rewrites() {
+    return {
+      beforeFiles: ['q', 'sort', 'page'].map((key) => ({
+        source: '/categoria/:slug',
+        has: [{ type: 'query', key }],
+        destination: '/categoria/:slug/filtros',
+      })),
+    }
+  },
   experimental: {
     serverActions: {
       allowedOrigins: ['localhost:3000', '*.vercel.app'],

@@ -1,10 +1,10 @@
-import { getCategories } from '@/lib/firebase/db'
+import { getCategories } from '@/lib/firebase/public'
 import { getImageUrl } from '@/lib/utils'
 import { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 86400
 
 export const metadata: Metadata = {
   title: 'Categorías',

@@ -1,4 +1,4 @@
-import { getProductBySlug, getProducts } from '@/lib/firebase/db'
+import { getProductBySlug, getProducts } from '@/lib/firebase/public'
 import { ProductCard } from '@/components/catalog/ProductCard'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
@@ -10,12 +10,17 @@ import { getImageUrl, formatPrice } from '@/lib/utils'
 import { ProductGallery } from '@/components/product/ProductGallery'
 import { AddToCartButton } from '@/components/product/AddToCartButton'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 86400
 
 interface PageProps {
   params: Promise<{
     slug: string
   }>
+}
+
+export async function generateStaticParams() {
+  const { products } = await getProducts({ activeOnly: true })
+  return products.map((product) => ({ slug: product.slug }))
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {

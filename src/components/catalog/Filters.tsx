@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, Suspense } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { X, Filter } from 'lucide-react'
@@ -20,15 +20,17 @@ interface FiltersProps {
 
 function FiltersContent({ categories, selectedCategory, sortBy }: FiltersProps) {
   const router = useRouter()
-  const searchParams = useSearchParams()
   const [showMobileFilters, setShowMobileFilters] = useState(false)
 
+  // The query string is only needed inside click handlers, so read it from
+  // window.location there. useSearchParams() would make prerendered (ISR)
+  // category pages show the Suspense fallback instead of the filters.
   const handleCategoryChange = (categorySlug: string) => {
     if (!categorySlug) {
       router.push('/categorias')
       return
     }
-    const params = new URLSearchParams(searchParams)
+    const params = new URLSearchParams(window.location.search)
     params.delete('category')
     params.delete('page')
     const queryString = params.toString()
@@ -36,7 +38,7 @@ function FiltersContent({ categories, selectedCategory, sortBy }: FiltersProps) 
   }
 
   const handleSortChange = (sort: string) => {
-    const params = new URLSearchParams(searchParams)
+    const params = new URLSearchParams(window.location.search)
     if (sort === 'latest') {
       params.delete('sort')
     } else {

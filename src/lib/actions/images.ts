@@ -3,7 +3,9 @@
 import { randomUUID } from 'crypto'
 import { v2 as cloudinary } from 'cloudinary'
 import { unstable_rethrow } from 'next/navigation'
+import { revalidateTag } from 'next/cache'
 import * as db from '@/lib/firebase/db'
+import { CATALOG_TAG } from '@/lib/firebase/public'
 import { requireAdmin } from '@/lib/auth'
 
 function extractErrorMessage(error: unknown): string {
@@ -83,6 +85,9 @@ export async function uploadProductImage(imageData: string, productId: string, p
       position,
     })
 
+    // Storefront pages are ISR; refresh them so the new image shows up.
+    revalidateTag(CATALOG_TAG)
+
     return {
       success: true as const,
       image,
@@ -107,6 +112,7 @@ export async function deleteProductImage(imageId: string) {
     }
 
     await db.deleteImage(imageId)
+    revalidateTag(CATALOG_TAG)
 
     return { success: true as const }
   } catch (error) {

@@ -2,7 +2,8 @@
 
 import * as db from '@/lib/firebase/db'
 import { requireAdmin } from '@/lib/auth'
-import { revalidatePath } from 'next/cache'
+import { CATALOG_TAG } from '@/lib/firebase/public'
+import { revalidatePath, revalidateTag } from 'next/cache'
 
 export interface CreateCategoryData {
   name: string
@@ -30,6 +31,7 @@ export async function createCategory(data: CreateCategoryData) {
       hero_image: data.hero_image,
     })
 
+    revalidateTag(CATALOG_TAG)
     revalidatePath('/admin/categorias')
     return { success: true as const, category }
   } catch (error) {
@@ -51,6 +53,7 @@ export async function updateCategory(data: UpdateCategoryData) {
       hero_image: data.hero_image,
     })
 
+    revalidateTag(CATALOG_TAG)
     revalidatePath('/admin/categorias')
     revalidatePath(`/admin/categorias/${data.id}`)
     return { success: true as const, category }
@@ -74,6 +77,7 @@ export async function deleteCategory(categoryId: string) {
 
     await db.deleteCategory(categoryId)
 
+    revalidateTag(CATALOG_TAG)
     revalidatePath('/admin/categorias')
     return { success: true as const }
   } catch (error) {
@@ -93,6 +97,7 @@ export async function toggleCategoryStatus(categoryId: string) {
 
     await db.updateCategory(categoryId, { active: !category.active })
 
+    revalidateTag(CATALOG_TAG)
     revalidatePath('/admin/categorias')
     return { success: true as const }
   } catch (error) {

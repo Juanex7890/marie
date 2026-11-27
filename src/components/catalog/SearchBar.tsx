@@ -317,6 +317,19 @@ function SearchBarContent({
   )
 }
 
+// useSearchParams() makes prerendered (ISR) pages render this fallback until
+// hydration, so it mirrors the real input instead of showing loading text.
+function SearchBarFallback({ placeholder, className }: Pick<SearchBarProps, 'placeholder' | 'className'>) {
+  return (
+    <div className={`relative ${className ?? ''}`}>
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+        <Input type="text" placeholder={placeholder} className="pl-10 pr-10" readOnly />
+      </div>
+    </div>
+  )
+}
+
 export function SearchBar({
   placeholder = 'Buscar productos...',
   className,
@@ -324,7 +337,7 @@ export function SearchBar({
   onNavigate,
 }: SearchBarProps) {
   return (
-    <Suspense fallback={<div>Loading search...</div>}>
+    <Suspense fallback={<SearchBarFallback placeholder={placeholder} className={className} />}>
       <SearchBarContent
         placeholder={placeholder}
         className={className}

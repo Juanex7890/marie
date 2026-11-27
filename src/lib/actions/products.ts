@@ -2,7 +2,8 @@
 
 import * as db from '@/lib/firebase/db'
 import { requireAdmin } from '@/lib/auth'
-import { revalidatePath } from 'next/cache'
+import { CATALOG_TAG } from '@/lib/firebase/public'
+import { revalidatePath, revalidateTag } from 'next/cache'
 
 export interface CreateProductData {
   name: string
@@ -44,6 +45,7 @@ export async function createProduct(data: CreateProductData) {
       category_id: data.category_id,
     })
 
+    revalidateTag(CATALOG_TAG)
     revalidatePath('/admin/productos')
     revalidatePath('/')
     return { success: true as const, product }
@@ -68,6 +70,7 @@ export async function updateProduct(data: UpdateProductData) {
       category_id: data.category_id,
     })
 
+    revalidateTag(CATALOG_TAG)
     revalidatePath('/admin/productos')
     revalidatePath(`/admin/productos/${data.id}`)
     revalidatePath('/')
@@ -84,6 +87,7 @@ export async function deleteProduct(productId: string) {
 
     await db.deleteProduct(productId)
 
+    revalidateTag(CATALOG_TAG)
     revalidatePath('/admin/productos')
     return { success: true as const }
   } catch (error) {
@@ -103,6 +107,7 @@ export async function toggleProductStatus(productId: string) {
 
     await db.updateProduct(productId, { active: !product.active })
 
+    revalidateTag(CATALOG_TAG)
     revalidatePath('/admin/productos')
     return { success: true as const }
   } catch (error) {

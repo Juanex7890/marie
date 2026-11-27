@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
-import { getLinktreeConfig } from '@/lib/firebase/db'
+import { getLinktreeConfig } from '@/lib/firebase/public'
 import { LinktreeView } from '@/components/linktree/LinktreeView'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 86400
 
 export async function generateMetadata(): Promise<Metadata> {
   const config = await getLinktreeConfig()

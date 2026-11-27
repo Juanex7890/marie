@@ -31,12 +31,17 @@ export async function getCategoryBySlug(slug: string, activeOnly = false) {
   return categories.find(c => normalizeSlug(c.slug) === target) ?? null
 }
 
+// Firestore caps `in` filters at 30 values; batching keeps this at one query
+// per 30 products instead of one query per product.
+const IN_QUERY_LIMIT = 30
+
 async function imagesFor(productIds: string[]) {
-  const result = new Map<string, ProductImage[]>()
-  await Promise.all(productIds.map(async productId => {
-    const snapshot = await firestore().collection('product_images').where('product_id', '==', productId).get()
-    result.set(productId, snapshot.docs.map(doc => data<ProductImage>(doc)).sort((a, b) => a.position - b.position))
-  }))
+  const result = new Map<string, ProductImage[]>(productIds.map(id => [id, []]))
+  const batches: string[][] = []
+  for (let i = 0; i < productIds.length; i += IN_QUERY_LIMIT) batches.push(productIds.slice(i, i + IN_QUERY_LIMIT))
+  const snapshots = await Promise.all(batches.map(ids => firestore().collection('product_images').where('product_id', 'in', ids).get()))
+  snapshots.flatMap(snapshot => snapshot.docs).forEach(doc => { const image = data<ProductImage>(doc); result.get(image.product_id)?.push(image) })
+  result.forEach(images => images.sort((a, b) => a.position - b.position))
   return result
 }
 

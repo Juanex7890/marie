@@ -4,7 +4,8 @@ import { randomUUID } from 'crypto'
 import { unstable_rethrow } from 'next/navigation'
 import * as db from '@/lib/firebase/db'
 import { requireAdmin } from '@/lib/auth'
-import { revalidatePath } from 'next/cache'
+import { LINKTREE_TAG } from '@/lib/firebase/public'
+import { revalidatePath, revalidateTag } from 'next/cache'
 
 function extractErrorMessage(error: unknown): string {
   if (error && typeof error === 'object') {
@@ -50,6 +51,7 @@ export async function saveLinktreeConfig(config: Omit<db.LinktreeConfig, 'update
       links: config.links.map((link, index) => ({ ...link, position: index })),
     })
 
+    revalidateTag(LINKTREE_TAG)
     revalidatePath('/admin/linktree')
     revalidatePath('/linktree')
     return { success: true as const, config: saved }

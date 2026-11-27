@@ -1,11 +1,11 @@
-import { getCategories, getProducts } from '@/lib/firebase/db'
+import { getCategories, getProducts } from '@/lib/firebase/public'
 import Image from 'next/image'
 import { BestSellersMarquee } from '@/components/home/BestSellersMarquee'
 import Link from 'next/link'
 import { Instagram } from 'lucide-react'
 import { getImageUrl } from '@/lib/utils'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 86400
 
 export default async function HomePage() {
   const [categoryList, { products: bestSellerProducts }] = await Promise.all([
