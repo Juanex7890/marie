@@ -48,9 +48,9 @@ export const metadata: Metadata = {
     siteName: 'Cojines Marie',
     images: [
       {
-        url: '/og-image.jpg',
-        width: 1200,
-        height: 630,
+        url: '/images/heroback.webp',
+        width: 800,
+        height: 800,
         alt: 'Cojines Marie - Almohadas Decorativas',
       },
     ],
@@ -59,7 +59,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Cojines Marie - Almohadas Decorativas Artesanales',
     description: 'Descubre nuestra colección de cojines decorativos artesanales.',
-    images: ['/og-image.jpg'],
+    images: ['/images/heroback.webp'],
   },
   robots: {
     index: true,

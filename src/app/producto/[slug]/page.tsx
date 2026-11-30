@@ -43,6 +43,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       canonical: `/producto/${slug}`,
     },
     openGraph: {
+      url: `/producto/${slug}`,
       title: product.name,
       description: product.description,
       images: mainImage ? [getImageUrl(mainImage.file_path, { width: 1200 })] : [],
