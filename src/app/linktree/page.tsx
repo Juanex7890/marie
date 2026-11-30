@@ -9,6 +9,14 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: config.displayName,
     description: config.bio || undefined,
+    alternates: {
+      canonical: '/linktree',
+    },
+    openGraph: {
+      url: '/linktree',
+      title: config.displayName,
+      description: config.bio || undefined,
+    },
   }
 }
 

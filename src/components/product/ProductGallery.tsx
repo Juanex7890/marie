@@ -61,20 +61,19 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
           id="product-gallery-main-image"
           className="relative aspect-square overflow-hidden rounded-2xl bg-white shadow-soft"
         >
-          {orderedImages.map((image, index) => (
+          {/* Hidden, transparent images still download. Mount only the selected
+              full-size photo; thumbnails keep the other views discoverable. */}
+          {currentImage && (
             <Image
-              key={image.id}
-              src={getImageUrl(image.file_path, { width: 900 })}
-              alt={`${productName} ${index + 1}`}
+              key={currentImage.id}
+              src={getImageUrl(currentImage.file_path, { width: 900 })}
+              alt={`${productName} ${currentIndex + 1}`}
               fill
-              priority={index === 0}
+              priority={currentIndex === 0}
               sizes="(max-width: 1024px) 100vw, 50vw"
-              className={cn(
-                'object-cover transition-opacity duration-500',
-                index === currentIndex ? 'opacity-100' : 'opacity-0'
-              )}
+              className="object-cover"
             />
-          ))}
+          )}
 
           {orderedImages.length > 1 && (
             <>

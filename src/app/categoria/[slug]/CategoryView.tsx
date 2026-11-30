@@ -36,6 +36,7 @@ export async function categoryMetadata(slug: string): Promise<Metadata> {
       canonical: `/categoria/${slug}`,
     },
     openGraph: {
+      url: `/categoria/${slug}`,
       title: category.name,
       description: category.description || `Descubre nuestra colección de ${category.name.toLowerCase()}`,
       images: category.hero_image ? [getImageUrl(category.hero_image, { width: 1200 })] : [],
