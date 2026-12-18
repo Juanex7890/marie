@@ -67,6 +67,8 @@ export function BestSellersMarquee({ products }: BestSellersMarqueeProps) {
     }
 
     let running = false
+    let isVisible = false
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 
     // Cached instead of re-read every animation frame: reading scrollWidth
     // forces a synchronous layout, and step() below was doing that ~60
@@ -100,7 +102,7 @@ export function BestSellersMarquee({ products }: BestSellersMarqueeProps) {
     }
 
     const start = () => {
-      if (running) {
+      if (running || !isVisible || document.hidden || reducedMotion.matches) {
         return
       }
 
@@ -131,7 +133,7 @@ export function BestSellersMarquee({ products }: BestSellersMarqueeProps) {
       container.scrollLeft = halfWidthRef.current / 2
     }
 
-    requestAnimationFrame(setInitialScroll)
+    const initialFrame = requestAnimationFrame(setInitialScroll)
 
     const scheduleResume = () => {
       clearResumeTimeout()
@@ -167,12 +169,31 @@ export function BestSellersMarquee({ products }: BestSellersMarqueeProps) {
     container.addEventListener('wheel', handlePointerDown)
     container.addEventListener('wheel', handlePointerUp)
 
-    start()
+    // Do not spend animation frames on a carousel below the fold or in a
+    // background tab. Keep manual scrolling available for reduced motion.
+    const updatePlayback = () => {
+      if (isVisible && !document.hidden && !reducedMotion.matches) {
+        start()
+      } else {
+        stop()
+      }
+    }
+    const intersectionObserver = new IntersectionObserver((entries) => {
+      isVisible = entries.some((entry) => entry.isIntersecting)
+      updatePlayback()
+    })
+    intersectionObserver.observe(container)
+    document.addEventListener('visibilitychange', updatePlayback)
+    reducedMotion.addEventListener('change', updatePlayback)
 
     return () => {
       stop()
       clearResumeTimeout()
       resizeObserver.disconnect()
+      intersectionObserver.disconnect()
+      cancelAnimationFrame(initialFrame)
+      document.removeEventListener('visibilitychange', updatePlayback)
+      reducedMotion.removeEventListener('change', updatePlayback)
       container.removeEventListener('scroll', handleScroll)
       container.removeEventListener('mouseenter', handlePointerDown)
       container.removeEventListener('mouseleave', handlePointerUp)
